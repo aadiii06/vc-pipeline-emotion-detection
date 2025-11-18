@@ -52,8 +52,8 @@ def load_test_data(test_path: str):
         logger.info("Loading test feature data...")
 
         if not os.path.exists(test_path):
-            logger.error("test_bow.csv not found.")
-            raise FileNotFoundError("test_bow.csv not found in data/features/")
+            logger.error("test_tfidf.csv not found.")
+            raise FileNotFoundError("test_tfidf.csv not found in data/features/")
 
         df = pd.read_csv(test_path)
         logger.debug(f"Test data shape: {df.shape}")
@@ -122,7 +122,7 @@ def main():
         logger.info("Starting model evaluation pipeline...")
 
         model = load_model("./models/model.pkl")
-        test_df = load_test_data("./data/processed/test_bow.csv")
+        test_df = load_test_data("./data/processed/test_tfidf.csv")
         metrics = evaluate_model(model, test_df)
         save_metrics(metrics)
 

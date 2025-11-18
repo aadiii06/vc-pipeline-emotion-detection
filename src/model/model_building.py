@@ -61,10 +61,10 @@ def load_train_features():
     try:
         logger.info("Loading training feature data...")
 
-        train_path = "./data/processed/train_bow.csv"
+        train_path = "./data/processed/train_tfidf.csv"
         if not os.path.exists(train_path):
-            logger.error("train_bow.csv not found in data/features/")
-            raise FileNotFoundError("train_bow.csv not found in data/features/")
+            logger.error("train_tfidf.csv not found in data/features/")
+            raise FileNotFoundError("train_tfidf.csv not found in data/features/")
 
         train_df = pd.read_csv(train_path)
         logger.debug(f"Train features shape: {train_df.shape}")

@@ -3,7 +3,7 @@ import pandas as pd
 import os
 import yaml
 import logging
-from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.feature_extraction.text import TfidfVectorizer
 
 # --------------------------
 # Logging Configuration
@@ -83,11 +83,11 @@ def load_processed_data():
         raise RuntimeError(f"Failed to load processed data: {e}")
 
 # --------------------------
-# Apply Bag-of-Words
+# Apply TfIdf
 # --------------------------
-def build_bow_features(train_df: pd.DataFrame, test_df: pd.DataFrame, max_features: int):
+def build_tfidf_features(train_df: pd.DataFrame, test_df: pd.DataFrame, max_features: int):
     try:
-        logger.info("Building Bag-of-Words features...")
+        logger.info("Building TfIdf features...")
 
         X_train = train_df["content"].values
         X_test = test_df["content"].values
@@ -95,19 +95,19 @@ def build_bow_features(train_df: pd.DataFrame, test_df: pd.DataFrame, max_featur
         y_train = train_df["sentiment"].values
         y_test = test_df["sentiment"].values
 
-        vectorizer = CountVectorizer(max_features=max_features)
+        vectorizer = TfidfVectorizer(max_features=max_features)
 
-        logger.debug("Fitting CountVectorizer on training data...")
-        X_train_bow = vectorizer.fit_transform(X_train)
-        X_test_bow = vectorizer.transform(X_test)
+        logger.debug("Fitting TfIdfVectorizer on training data...")
+        X_train_tfidf = vectorizer.fit_transform(X_train)
+        X_test_tfidf = vectorizer.transform(X_test)
 
-        train_features = pd.DataFrame(X_train_bow.toarray())
-        test_features = pd.DataFrame(X_test_bow.toarray())
+        train_features = pd.DataFrame(X_train_tfidf.toarray())
+        test_features = pd.DataFrame(X_test_tfidf.toarray())
 
         train_features["sentiment"] = y_train
         test_features["sentiment"] = y_test
 
-        logger.info("Bag-of-Words feature engineering completed.")
+        logger.info("TfIdf feature engineering completed.")
         logger.debug(f"Train features shape: {train_features.shape}")
         logger.debug(f"Test features shape: {test_features.shape}")
 
@@ -122,13 +122,13 @@ def build_bow_features(train_df: pd.DataFrame, test_df: pd.DataFrame, max_featur
 # --------------------------
 def save_features(train_features: pd.DataFrame, test_features: pd.DataFrame):
     try:
-        logger.info("Saving BOW features...")
+        logger.info("Saving TfIdf features...")
 
         data_path = os.path.join("data", "processed")
         os.makedirs(data_path, exist_ok=True)
 
-        train_features.to_csv(os.path.join(data_path, "train_bow.csv"), index=False)
-        test_features.to_csv(os.path.join(data_path, "test_bow.csv"), index=False)
+        train_features.to_csv(os.path.join(data_path, "train_tfidf.csv"), index=False)
+        test_features.to_csv(os.path.join(data_path, "test_tfidf.csv"), index=False)
 
         logger.info("Feature files saved successfully.")
 
@@ -145,7 +145,7 @@ def main():
 
         max_features = load_params("params.yaml")
         train_df, test_df = load_processed_data()
-        train_features, test_features = build_bow_features(train_df, test_df, max_features)
+        train_features, test_features = build_tfidf_features(train_df, test_df, max_features)
 
         save_features(train_features, test_features)
 
